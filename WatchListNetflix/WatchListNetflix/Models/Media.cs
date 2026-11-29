@@ -7,7 +7,7 @@ public class Media
 {
     public int Id { get; set; }
 
-    public int Type { get; set; }
+    public MediaType Type { get; set; }
 
     [Required]
     [MaxLength(200)]

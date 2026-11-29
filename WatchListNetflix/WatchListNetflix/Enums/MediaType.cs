@@ -1,7 +1,9 @@
-﻿namespace WatchListNetflix.Enums;
+﻿using System.ComponentModel;
+
+namespace WatchListNetflix.Enums;
 
 public enum MediaType
 {
-    Film = 1,
-    Series = 2
+    [Description("Film")] Film = 1,
+    [Description("Series")] Series = 2
 }
