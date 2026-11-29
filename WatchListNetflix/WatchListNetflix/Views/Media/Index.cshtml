@@ -53,7 +53,7 @@
                             <td>@media.Title</td>
                             <td>@media.ReleaseYear</td>
                             <td>@media.Type</td>
-                            <td>@media.Category</td>
+                            <td>@media.Category.ToText()</td>
                             <td>
                                 <a asp-action="Details" asp-route-id="@media.Id" class="btn btn-sm btn-outline-primary">Details</a>
                             </td>

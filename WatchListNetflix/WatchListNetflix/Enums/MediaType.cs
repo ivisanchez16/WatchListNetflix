@@ -4,6 +4,6 @@ namespace WatchListNetflix.Enums;
 
 public enum MediaType
 {
-    [Description("Film")] Film = 1,
-    [Description("Series")] Series = 2
+    Film = 1,
+    Series = 2
 }
