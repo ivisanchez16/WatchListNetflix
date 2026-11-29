@@ -1,4 +1,5 @@
-﻿@model WatchList
+﻿@using WatchListNetflix.ViewModels
+@model WatchListViewModel
 @{
 
 }
@@ -16,11 +17,10 @@
 
     <hr />
 
-@*     <div class="alert alert-light border">
-        Esta lista todavía no tiene contenidos.
-        <br />
-        Próximamente podrás añadir películas y series desde el catálogo.
-    </div> *@
+    @foreach (var item in Model.Items)
+    {
+        <h5>@item.Media.Title</h5>
+    }
 
     <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
 

@@ -1,15 +1,16 @@
 ﻿@using WatchListNetflix.Extensions
-@model Media
+@using WatchListNetflix.ViewModels
+@model MediaViewModel
 @{
-    ViewData["Title"] = Model.Title;
+    ViewData["Title"] = Model.Media.Title;
 }
 
 <div class="container mt-5">
     <div class="row g-5">
         <div class="col-md-4 col-lg-3">
-            @if (!string.IsNullOrEmpty(Model.Poster))
+            @if (!string.IsNullOrEmpty(Model.Media.Poster))
             {
-                <img src="@Model.Poster" alt="@Model.Title" class="img-fluid rounded shadow" />
+                <img src="@Model.Media.Poster" alt="@Model.Media.Title" class="img-fluid rounded shadow" />
             }
             else
             {
@@ -22,18 +23,18 @@
 
         <div class="col-md-8 col-lg-9">
             <div class="mb-3">
-                <span class="badge bg-danger">@Model.Type.ToText()</span>
-                <span class="badge bg-secondary">@Model.Category</span>
+                <span class="badge bg-danger">@Model.Media.Type.ToText()</span>
+                <span class="badge bg-secondary">@Model.Media.Category</span>
             </div>
             <h1 class="display-5 fw-bold mb-3">
-                @Model.Title
+                @Model.Media.Title
             </h1>
             <p class="text-muted mb-4">
-                @Model.ReleaseYear
+                @Model.Media.ReleaseYear
             </p>
             <h5>Sinopsis</h5>
             <p class="lead">
-                @Model.Description
+                @Model.Media.Description
             </p>
             <hr class="my-4" />
             <div class="d-flex gap-2">
@@ -44,3 +45,33 @@
         </div>
     </div>
 </div>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <hr />
+    @if (Model.WatchLists.Any())
+    {
+        <form asp-controller="WatchList" asp-action="AddMedia" method="post">
+            <input type="hidden" name="mediaId" value="@Model.Media.Id" />
+            <div class="mb-3">
+                <label class="form-label">Añadir a mi watchlist</label>
+                <select name="watchListId" class="form-select">
+                    @foreach (var watchList in Model.WatchLists)
+                    {
+                        <option value="@watchList.Id">@watchList.Name</option>
+                    }
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Add to List
+            </button>
+        </form>
+    }
+    else
+    {
+        <a asp-controller="WatchList" asp-action="Create" class="btn btn-outline-primary">
+            Create my First Watch List
+        </a>
+    }
+}

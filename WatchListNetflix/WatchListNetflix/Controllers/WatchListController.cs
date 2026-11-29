@@ -3,13 +3,12 @@ using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using WatchListNetflix.Interfaces;
 using WatchListNetflix.Models;
-using WatchListNetflix.Repositories;
 using WatchListNetflix.ViewModels;
 
 namespace WatchListNetflix.Controllers;
 
 [Authorize]
-public class WatchListController(IWatchListRepository watchListRepository) : Controller
+public class WatchListController(IWatchListRepository watchListRepository, IWatchListItemRepository watchListItemRepository, IMediaRepository mediaRepository) : Controller
 {
     private string? CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -100,6 +99,62 @@ public class WatchListController(IWatchListRepository watchListRepository) : Con
         if (watchList == null)
             return NotFound();
 
-        return View(watchList);
+        var model = new WatchListViewModel
+        {
+            Id = watchList.Id,
+            Name = watchList.Name,
+            Description = watchList.Description,
+            CreatedDate = watchList.CreatedDate,
+            Items = await watchListItemRepository.GetAllByWatchListIdAsync(id)
+        };
+
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddMedia(int watchListId, int mediaId)
+    {
+        if (CurrentUserId == null)
+            return Unauthorized();
+
+        var watchList = await watchListRepository.GetByIdAndUserIdAsync(watchListId, CurrentUserId);
+        if (watchList == null)
+            return NotFound();
+
+        var media = await mediaRepository.GetByIdAsync(mediaId);
+        if (media == null)
+            return NotFound();
+
+        var alreadyExists = await watchListItemRepository.ExistsAsync(watchListId, mediaId);
+        if (alreadyExists)
+            return RedirectToAction(nameof(Details), new { id = watchListId });
+
+        var watchListItem = new WatchListItem { WatchListId = watchListId, MediaId = mediaId, AddedDate = DateTime.Now };
+        await watchListItemRepository.AddAsync(watchListItem);
+        return RedirectToAction(nameof(Details), new { id = watchListId });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RemoveMedia(int watchListId, int mediaId)
+    {
+        if (CurrentUserId == null)
+            return Unauthorized();
+
+        var watchList = await watchListRepository.GetByIdAndUserIdAsync(watchListId, CurrentUserId);
+        if (watchList == null)
+            return NotFound();
+
+        var media = await mediaRepository.GetByIdAsync(mediaId);
+        if (media == null)
+            return NotFound();
+
+        var watchListItem = (await watchListItemRepository.GetAllByWatchListIdAsync(watchListId)).FirstOrDefault(x => x.MediaId == mediaId);
+        if (watchListItem == null)
+            return NotFound();
+
+        await watchListItemRepository.DeleteAsync(watchListItem);
+        return RedirectToAction(nameof(Details), new { id = watchListId });
     }
 }
