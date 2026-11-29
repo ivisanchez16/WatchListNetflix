@@ -1,4 +1,4 @@
-namespace WatchListNetflix.Models
+﻿namespace WatchListNetflix.Models
 {
     public class ErrorViewModel
     {
