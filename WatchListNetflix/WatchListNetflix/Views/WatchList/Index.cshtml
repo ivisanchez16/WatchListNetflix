@@ -1,0 +1,46 @@
+﻿@model IEnumerable<WatchList>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>My Lists</h2>
+        <a asp-action="Create" class="btn btn-danger">Create</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            No lists created
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var watchlist in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                @watchlist.Name
+                            </h5>
+
+                            @if (!string.IsNullOrWhiteSpace(watchlist.Description))
+                            {
+                                <p class="card-text text-muted">@watchlist.Description</p>
+                            }
+                            <small class="text-muted">
+                                Created at @watchlist.CreatedDate.ToString("yyyy-MM-dd")
+                            </small>
+                        </div>
+
+                        <div class="card-footer bg-transparent d-flex gap-2">
+                            <a asp-action="Details" asp-route-id="@watchlist.Id" class="btn btn-sm btn-outline-primary">View</a>
+                            <a asp-action="Edit" asp-route-id="@watchlist.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@watchlist.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
