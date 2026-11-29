@@ -7,7 +7,7 @@ public class Media
 {
     public int Id { get; set; }
 
-    public MediaType Type { get; set; }
+    public int Type { get; set; }
 
     [Required]
     [MaxLength(200)]
@@ -17,7 +17,8 @@ public class Media
     public string Description { get; set; } = string.Empty;
 
     public int ReleaseYear { get; set; }
-    public Category Genre { get; set; }
+
+    public Category Category { get; set; }
 
     [MaxLength(500)]
     public string? Poster { get; set; }
