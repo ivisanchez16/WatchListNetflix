@@ -1,11 +1,37 @@
-﻿@model IEnumerable<Media>
+﻿@using WatchListNetflix.Enums
+@using WatchListNetflix.Extensions
+@model IEnumerable<Media>
 @{
 
 }
 
-<div class="container mt-4">
+<div class="container-fluid mt-4 px-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>Catalogue</h2>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-3">
+            <label for="typeFilter" class="form-label">Type</label>
+            <select id="typeFilter" class="form-select">
+                <option value="">All</option>
+                @foreach (MediaType type in Enum.GetValues(typeof(MediaType)))
+                {
+                    <option value="@type.ToText()">@type.ToText()</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label for="categoryFilter" class="form-label">Category</label>
+            <select id="categoryFilter" class="form-select">
+                <option value="">All</option>
+                @foreach (Category category in Enum.GetValues(typeof(Category)))
+                {
+                    <option value="@category.ToText()">@category.ToText()</option>
+                }
+            </select>
+        </div>
     </div>
 
     <div class="card shadow-sm">
@@ -13,11 +39,11 @@
             <table id="mediaTable" class="table table-striped table-hover align-middle w-100">
                 <thead>
                     <tr>
-                        <th>Title</th>
-                        <th>Year</th>
-                        <th>Type</th>
-                        <th>Category</th>
-                        <th>Details</th>
+                        <th style="width: 40%;">Title</th>
+                        <th style="width: 15%;">Year</th>
+                        <th style="width: 15%;">Type</th>
+                        <th style="width: 15%;">Category</th>
+                        <th style="width: 15%;">Details</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -41,17 +67,30 @@
 
 @section Scripts {
     <script>
-        $(document).ready(function () {
-            $('#mediaTable').DataTable({
-                language: {
-                    url: 'https://cdn.datatables.net/plug-ins/2.3.4/i18n/es-ES.json'
-                },
-                pageLength: 10,
-                order: [[0, 'asc']],
-                columnDefs: [
-                    { orderable: false, targets: 4 }
-                ]
-            });
+        document.addEventListener('DOMContentLoaded', function () {
+            const typeFilter = document.getElementById('typeFilter');
+            const categoryFilter = document.getElementById('categoryFilter');
+            const mediaTable = document.getElementById('mediaTable');
+
+            const rows = mediaTable.querySelectorAll('tbody tr');
+
+            function filterMedia() {
+                const selectedType = typeFilter.value;
+                const selectedCategory = categoryFilter.value;
+
+                rows.forEach(row => {
+                    const type = row.cells[2].textContent.trim();
+                    const category = row.cells[3].textContent.trim();
+
+                    const matchesType = !selectedType || type === selectedType;
+                    const matchesCategory = !selectedCategory || category === selectedCategory;
+
+                    row.style.display = matchesType && matchesCategory ? '' : 'none';
+                });
+            }
+
+            typeFilter.addEventListener('change', filterMedia);
+            categoryFilter.addEventListener('change', filterMedia);
         });
     </script>
 }
