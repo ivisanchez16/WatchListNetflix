@@ -54,8 +54,8 @@
         <form asp-controller="WatchList" asp-action="AddMedia" method="post">
             <input type="hidden" name="mediaId" value="@Model.Media.Id" />
             <div class="mb-3">
-                <label class="form-label">Añadir a mi watchlist</label>
-                <select name="watchListId" class="form-select">
+                <label class="form-label">Add to Watch List</label>
+                <select name="watchListId" class="form-select mb-3">
                     @foreach (var watchList in Model.WatchLists)
                     {
                         <option value="@watchList.Id">@watchList.Name</option>
@@ -70,8 +70,6 @@
     }
     else
     {
-        <a asp-controller="WatchList" asp-action="Create" class="btn btn-outline-primary">
-            Create my First Watch List
-        </a>
+        <p>No Watch Lists available</p>
     }
 }

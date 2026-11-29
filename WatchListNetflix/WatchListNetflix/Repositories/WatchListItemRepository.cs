@@ -12,6 +12,11 @@ public class WatchListItemRepository(AppDbContext context) : IWatchListItemRepos
         return await context.WatchListItems.AsNoTracking().Include(x => x.Media).Where(x => x.WatchListId == watchListId).OrderByDescending(x => x.AddedDate).ToListAsync();
     }
 
+    public async Task<IEnumerable<int>> GetWatchListIdsByMediaIdAndUserIdAsync(int mediaId, string userId)
+    {
+        return await context.WatchListItems.AsNoTracking().Where(x => x.MediaId == mediaId && x.WatchList.UserId == userId).Select(x => x.WatchListId).ToListAsync();
+    }
+
     public async Task<bool> ExistsAsync(int watchListId, int mediaId)
     {
         return await context.WatchListItems.AnyAsync(x => x.WatchListId == watchListId && x.MediaId == mediaId);

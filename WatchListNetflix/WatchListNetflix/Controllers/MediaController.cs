@@ -5,7 +5,7 @@ using WatchListNetflix.ViewModels;
 
 namespace WatchListNetflix.Controllers;
 
-public class MediaController(IMediaRepository repository, IWatchListRepository watchListRepository) : Controller
+public class MediaController(IMediaRepository repository, IWatchListRepository watchListRepository, IWatchListItemRepository watchListItemRepository) : Controller
 {
     private string? CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -19,7 +19,11 @@ public class MediaController(IMediaRepository repository, IWatchListRepository w
 
         var model = new MediaViewModel { Media = media };
         if (CurrentUserId != null)
-            model.WatchLists = await watchListRepository.GetAllByUserIdAsync(CurrentUserId);
+        {
+            var watchLists = await watchListRepository.GetAllByUserIdAsync(CurrentUserId);
+            var existingWatchListIds = await watchListItemRepository.GetWatchListIdsByMediaIdAndUserIdAsync(id, CurrentUserId);
+            model.WatchLists = watchLists.Where(x => !existingWatchListIds.Contains(x.Id)).ToList();
+        }
 
         return View(model);
     }

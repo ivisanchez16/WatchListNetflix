@@ -1,4 +1,5 @@
-﻿@using WatchListNetflix.ViewModels
+﻿@using WatchListNetflix.Extensions
+@using WatchListNetflix.ViewModels
 @model WatchListViewModel
 @{
 
@@ -19,9 +20,26 @@
 
     @foreach (var item in Model.Items)
     {
-        <h5>@item.Media.Title</h5>
+        <div class="col-md-4 col-lg-3 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">@item.Media.Title</h5>
+
+                    <p>@item.Media.ReleaseYear</p>
+
+                    <span class="badge bg-secondary">
+                        @item.Media.Type.ToText()
+                    </span>
+
+                    <form asp-controller="WatchList" asp-action="RemoveMedia" method="post" class="mt-3">
+                        <input type="hidden" name="watchListId" value="@Model.Id" />
+                        <input type="hidden" name="mediaId" value="@item.MediaId" />
+                        <button type="submit" class="btn btn-danger btn-sm">Delete from Watch List</button>
+                    </form>
+                </div>
+            </div>
+        </div>
     }
 
     <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
-
 </div>
